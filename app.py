@@ -71,7 +71,7 @@ st.markdown(
     """
 Esta aplicación calcula y genera las curvas de afluencia (IPR) para pozos petroleros 
 utilizando los métodos de **Flujo Radial Estacionario**, **Vogel**, **Standing (con Eficiencia de Flujo)**, 
-**Jones, Blount y Glaze (JBG - Turbulencia)** y **Vogel Generalizado**, manteniendo todos los apartados visibles al mismo tiempo.
+**Jones, Blount y Glaze (JBG - Diagnóstico de Turbulencia y Daño)** y **Vogel Generalizado**, manteniendo todos los apartados visibles al mismo tiempo.
 
 **Creadores:**  
 * Flores Carrillo Yael  
@@ -392,13 +392,11 @@ with tab4:
         diag_msg = []
         if b <= 0.05:
           diag_msg.append(
-              "✅ **Daño:** El pozo **no presenta daño** a la formación ($b \\le"
-              " 0.05$)."
+              "✅ **Daño:** El pozo **no presenta daño** a la formación ($b \\le" " 0.05$)."
           )
         else:
           diag_msg.append(
-              "⚠️ **Daño:** El pozo **presenta daño** a la formación ($b >"
-              " 0.05$)."
+              "⚠️ **Daño:** El pozo **presenta daño** a la formación ($b >" " 0.05$)."
           )
 
         if ratio_bb <= 2:
@@ -431,43 +429,12 @@ with tab4:
         for msg in diag_msg:
           st.markdown(msg)
 
-        q_curve = np.linspace(0, q_max, 50)
-        pwf_curve = p_R_jbg - ((a * (q_curve**2)) + (b * q_curve))
-        pwf_curve = np.maximum(pwf_curve, 0)
-
-        x_title = "Gasto de Aceite, q_o (bpd)"
-        y_title = "Presión p_wf (psia)"
-
-        df_jbg = pd.DataFrame({
-            "Gasto": q_curve,
-            "Presión": pwf_curve,
-        })
-        st.subheader("Curva IPR - Método JBG")
-        chart = (
-            alt.Chart(df_jbg)
-            .mark_line(color="#264653", strokeWidth=3)
-            .encode(
-                x=alt.X("Gasto:Q", title=x_title),
-                y=alt.Y("Presión:Q", title=y_title),
-            )
-            .properties(height=400)
-        )
-        st.altair_chart(chart, use_container_width=True)
-
-        with st.expander("Ver tabla de datos detallada"):
-          df_show = pd.DataFrame({
-              x_title: q_curve,
-              y_title: pwf_curve,
-          })
-          st.dataframe(df_show)
-
 with tab5:
   st.header("🔄 Método de Vogel Generalizado (Yacimientos Bajosaturados)")
   st.markdown(
       "Combina el comportamiento lineal (flujo monofásico arriba de $p_b$) y el"
       " comportamiento no lineal de Vogel (flujo bifásico debajo de $p_b$),"
-      " detectando automáticamente si la prueba fue tomada en **Caso A** ($p_{wf}"
-      " \\ge p_b$) o **Caso B** ($p_{wf} < p_b$)."
+      " detectando automáticamente si la prueba fue tomada en **Caso A** ($p_{wf}" " \\ge p_b$) o **Caso B** ($p_{wf} < p_b$)."
   )
 
   col1, col2 = st.columns(2)
@@ -487,203 +454,4 @@ with tab5:
         value=3000.0,
         key="pwftest_vg",
     )
-  with col2:
-    q_test_vg = st.number_input(
-        "Gasto medido en la prueba, q_o (STB/d o bpd)",
-        value=200.0,
-        key="qtest_vg",
-    )
-    p_wf_eval_vg = st.number_input(
-        "Evaluar gasto a una p_wf específica (psia) [Opcional]",
-        value=1000.0,
-        key="pwfeval_vg",
-    )
-    p_wf_min_vg = st.number_input(
-        "Presión mínima para graficar la curva, p_wf (psia)",
-        value=0.0,
-        key="pwfmin_vg",
-    )
-
-  if st.button("Calcular IPR - Vogel Generalizado", key="btn5"):
-    if p_b_vg <= 0 or p_R_vg <= 0:
-      st.error(
-          "Las presiones del yacimiento y de burbuja deben ser mayores a cero."
-      )
-    elif p_b_vg > p_R_vg:
-      st.error(
-          "La presión de burbuja ($p_b$) no puede ser mayor que la presión"
-          " media del yacimiento ($p_R$) para Vogel Generalizado."
-      )
-    elif p_wf_test_vg >= p_R_vg:
-      st.error(
-          "La presión de prueba ($p_{wf}$) debe ser menor que la presión media"
-          " del yacimiento ($p_R$)."
-      )
-    elif q_test_vg <= 0:
-      st.error("El gasto medido en la prueba ($q_o$) debe ser mayor a cero.")
-    else:
-      # Selección automática entre Caso A y Caso B según la diapositiva
-      if p_wf_test_vg >= p_b_vg:
-        caso_str = "Caso A: Prueba tomada arriba de la presión de burbuja (p_wf ≥ p_b)"
-        # 1. Índice de productividad J
-        J_vg = q_test_vg / (p_R_vg - p_wf_test_vg)
-        # 2. Gasto a la presión de saturación q_b
-        q_b_vg = J_vg * (p_R_vg - p_b_vg)
-        # 3. Constante q_c
-        if p_R_vg == p_b_vg:
-          q_c_vg = q_test_vg / (
-              1.0
-              - 0.2 * (p_wf_test_vg / p_b_vg)
-              - 0.8 * ((p_wf_test_vg / p_b_vg) ** 2)
-          )
-        else:
-          q_c_vg = (q_b_vg * p_b_vg) / (1.8 * (p_R_vg - p_b_vg))
-      else:
-        caso_str = "Caso B: Prueba tomada debajo de la presión de burbuja (p_wf < p_b)"
-        # 1. Constante q_c
-        factor_prueba = (
-            1.8 * (p_R_vg / p_b_vg)
-            - 0.8
-            - 0.2 * (p_wf_test_vg / p_b_vg)
-            - 0.8 * ((p_wf_test_vg / p_b_vg) ** 2)
-        )
-        q_c_vg = q_test_vg / factor_prueba
-        # 2. Gasto a la presión de burbuja q_b
-        q_b_vg = (q_c_vg * 1.8 * (p_R_vg - p_b_vg)) / p_b_vg
-        # 3. Índice de productividad J
-        J_vg = (
-            q_b_vg / (p_R_vg - p_b_vg)
-            if p_R_vg != p_b_vg
-            else (1.8 * q_c_vg) / p_b_vg
-        )
-
-      # Gasto máximo (AOF a p_wf = 0)
-      q_omax_vg = q_c_vg * (1.8 * (p_R_vg / p_b_vg) - 0.8)
-
-      # Evaluación del gasto para la presión específica ingresada
-      if p_wf_eval_vg >= p_R_vg:
-        q_eval_vg = 0.0
-      elif p_wf_eval_vg >= p_b_vg:
-        q_eval_vg = J_vg * (p_R_vg - p_wf_eval_vg)
-      else:
-        q_eval_vg = q_c_vg * (
-            1.8 * (p_R_vg / p_b_vg)
-            - 0.8
-            - 0.2 * (p_wf_eval_vg / p_b_vg)
-            - 0.8 * ((p_wf_eval_vg / p_b_vg) ** 2)
-        )
-
-      st.info(f"**Condición detectada:** {caso_str}")
-      st.success(
-          f"**Índice de Productividad (J):** {J_vg:.4f} bpd/psi  |  "
-          f"**Gasto al punto de burbuja (q_b):** {q_b_vg:.2f} bpd\n\n"
-          f"**Parámetro q_c:** {q_c_vg:.2f} bpd  |  "
-          f"**Potencial Máximo (q_omax):** {q_omax_vg:.2f} bpd\n\n"
-          f"**Gasto evaluado a p_wf = {p_wf_eval_vg:.1f} psia:**"
-          f" {q_eval_vg:.2f} bpd"
-      )
-
-      # Construcción de la curva IPR en dos regímenes para distinguirlos visualmente
-      dfs_curva = []
-
-      # Tramo 1: Bajosaturado (p_b <= p_wf <= p_R)
-      if p_R_vg > p_b_vg and p_wf_min_vg < p_R_vg:
-        p_ini_lin = max(p_b_vg, p_wf_min_vg)
-        pwf_lin = np.linspace(p_ini_lin, p_R_vg, 30)
-        qo_lin = J_vg * (p_R_vg - pwf_lin)
-        dfs_curva.append(
-            pd.DataFrame({
-                "Gasto": qo_lin,
-                "Presión": pwf_lin,
-                "Régimen": "Bajosaturado (Flujo Lineal, p_wf ≥ p_b)",
-            })
-        )
-
-      # Tramo 2: Saturado (p_wf_min <= p_wf <= p_b)
-      if p_wf_min_vg < p_b_vg:
-        pwf_sat = np.linspace(p_wf_min_vg, p_b_vg, 40)
-        qo_sat = q_c_vg * (
-            1.8 * (p_R_vg / p_b_vg)
-            - 0.8
-            - 0.2 * (pwf_sat / p_b_vg)
-            - 0.8 * ((pwf_sat / p_b_vg) ** 2)
-        )
-        dfs_curva.append(
-            pd.DataFrame({
-                "Gasto": qo_sat,
-                "Presión": pwf_sat,
-                "Régimen": "Saturado (Curva Vogel, p_wf < p_b)",
-            })
-        )
-
-      df_vg = pd.concat(dfs_curva, ignore_index=True)
-
-      # Punto destacado del punto de burbuja
-      df_pb_point = pd.DataFrame({
-          "Gasto": [q_b_vg],
-          "Presión": [p_b_vg],
-          "Etiqueta": [f"Punto de Burbuja (q_b={q_b_vg:.1f}, p_b={p_b_vg:.0f})"],
-      })
-
-      x_title = "Gasto de Aceite, q_o (STB/d o bpd)"
-      y_title = "Presión de Fondo Fluyente, p_wf (psia)"
-
-      st.subheader("Curva IPR - Método de Vogel Generalizado")
-      line_chart = (
-          alt.Chart(df_vg)
-          .mark_line(strokeWidth=3)
-          .encode(
-              x=alt.X("Gasto:Q", title=x_title),
-              y=alt.Y("Presión:Q", title=y_title),
-              color=alt.Color(
-                  "Régimen:N",
-                  scale=alt.Scale(
-                      domain=[
-                          "Bajosaturado (Flujo Lineal, p_wf ≥ p_b)",
-                          "Saturado (Curva Vogel, p_wf < p_b)",
-                      ],
-                      range=["#3A86FF", "#E63946"],
-                  ),
-                  legend=alt.Legend(title="Régimen de Flujo", orient="bottom"),
-              ),
-          )
-      )
-
-      point_chart = (
-          alt.Chart(df_pb_point)
-          .mark_point(color="#FFB703", size=140, filled=True)
-          .encode(
-              x=alt.X("Gasto:Q"),
-              y=alt.Y("Presión:Q"),
-              tooltip=["Etiqueta:N"],
-          )
-      )
-
-      final_chart = (line_chart + point_chart).properties(height=420)
-      st.altair_chart(final_chart, use_container_width=True)
-
-      with st.expander("Ver tabla de datos detallada"):
-        # Tabla limpia ordenada de mayor a menor presión
-        pwf_tabla = np.linspace(p_wf_min_vg, p_R_vg, 25)[::-1]
-        qo_tabla = np.where(
-            pwf_tabla >= p_b_vg,
-            J_vg * (p_R_vg - pwf_tabla),
-            q_c_vg
-            * (
-                1.8 * (p_R_vg / p_b_vg)
-                - 0.8
-                - 0.2 * (pwf_tabla / p_b_vg)
-                - 0.8 * ((pwf_tabla / p_b_vg) ** 2)
-            ),
-        )
-        regimen_tabla = np.where(
-            pwf_tabla >= p_b_vg,
-            "Bajosaturado (Lineal)",
-            "Saturado (Vogel)",
-        )
-        df_show_vg = pd.DataFrame({
-            "Presión de Fondo Fluyente, p_wf (psia)": pwf_tabla,
-            "Gasto de Aceite, q_o (bpd)": qo_tabla,
-            "Régimen": regimen_tabla,
-        })
-        st.dataframe(df_show_vg)
+  with
