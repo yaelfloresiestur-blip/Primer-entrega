@@ -18,32 +18,32 @@ st.markdown(
     html, body, [class*="css"] {
         font-size: 20px !important;
     }
-    
+
     /* Títulos principales más grandes */
     h1 {
         font-size: 2.8rem !important;
         font-weight: 700 !important;
         color: #FF4B4B;
     }
-    
+
     /* Subtítulos y encabezados de sección */
     h2, h3 {
         font-size: 2.1rem !important;
         font-weight: 600 !important;
     }
-    
+
     /* Texto de las pestañas (tabs) más grande */
     .stTabs [data-baseweb="tab"] {
         font-size: 22px !important;
         font-weight: 600 !important;
         padding: 14px 26px !important;
     }
-    
+
     /* Párrafos, etiquetas y textos descriptivos */
     p, label, .stMarkdown, .stNumberInput label {
         font-size: 1.25rem !important;
     }
-    
+
     /* Personalización de los botones principales (Fondo rojo, borde rojo y texto blanco) */
     .stButton > button {
         background-color: #E63946 !important;
@@ -54,7 +54,7 @@ st.markdown(
         font-size: 1.2rem !important;
         padding: 0.5rem 1rem !important;
     }
-    
+
     /* Efecto al pasar el cursor sobre el botón */
     .stButton > button:hover {
         background-color: #C52233 !important;
@@ -69,12 +69,12 @@ st.markdown(
 st.title("🛢️ Herramienta Avanzada de Comportamiento de Afluencia (IPR)")
 st.markdown(
     """
-Esta aplicación calcula y genera las curvas de afluencia (IPR) para pozos petroleros 
-utilizando los métodos de **Flujo Radial Estacionario**, **Vogel**, **Standing (con Eficiencia de Flujo)**, 
+Esta aplicación calcula y genera las curvas de afluencia (IPR) para pozos petroleros
+utilizando los métodos de **Flujo Radial Estacionario**, **Vogel**, **Standing (con Eficiencia de Flujo)**,
 **Jones, Blount y Glaze (JBG - Diagnóstico de Turbulencia y Daño)** y **Vogel Generalizado**, manteniendo todos los apartados visibles al mismo tiempo.
 
-**Creadores:**  
-* Flores Carrillo Yael  
+**Creadores:**
+* Flores Carrillo Yael
 * Salas Navarro Agueda Jaqueline
 """
 )
@@ -401,57 +401,4 @@ with tab4:
 
         if ratio_bb <= 2:
           diag_msg.append(
-              "✅ **Turbulencia:** La turbulencia es baja o despreciable"
-              " ($b'/b \\le 2$)."
-          )
-        else:
-          diag_msg.append(
-              "⚠️ **Turbulencia:** Existe un efecto importante de flujo"
-              " turbulento/no darciano ($b'/b > 2$)."
-          )
-
-        if b <= 0.05 and ratio_bb <= 2:
-          diag_msg.append(
-              "🌟 **Recomendación:** La terminación del pozo es **muy buena**."
-          )
-        elif b <= 0.05 and ratio_bb > 2:
-          diag_msg.append(
-              "💡 **Recomendación:** No se recomienda estimular. La baja"
-              " productividad se debe a área insuficiente del intervalo"
-              " disparado. Se sugiere **incrementar el área disparada**."
-          )
-        elif b > 0.05 and ratio_bb <= 2:
-          diag_msg.append(
-              "💡 **Recomendación:** Se recomienda realizar un trabajo de"
-              " **estimulación**."
-          )
-
-        for msg in diag_msg:
-          st.markdown(msg)
-
-with tab5:
-  st.header("🔄 Método de Vogel Generalizado (Yacimientos Bajosaturados)")
-  st.markdown(
-      "Combina el comportamiento lineal (flujo monofásico arriba de $p_b$) y el"
-      " comportamiento no lineal de Vogel (flujo bifásico debajo de $p_b$),"
-      " detectando automáticamente si la prueba fue tomada en **Caso A** ($p_{wf}" " \\ge p_b$) o **Caso B** ($p_{wf} < p_b$)."
-  )
-
-  col1, col2 = st.columns(2)
-  with col1:
-    p_R_vg = st.number_input(
-        "Presión media del yacimiento, p_R / p_ws (psia)",
-        value=4000.0,
-        key="pr_vg",
-    )
-    p_b_vg = st.number_input(
-        "Presión de burbuja o saturación, p_b (psia)",
-        value=2000.0,
-        key="pb_vg",
-    )
-    p_wf_test_vg = st.number_input(
-        "Presión de fondo fluyendo de prueba, p_wf (psia)",
-        value=3000.0,
-        key="pwftest_vg",
-    )
-  with
+              "✅ **Tur
