@@ -123,10 +123,52 @@ with tab1:
     )
 
   if st.button("Calcular IPR - Flujo Estacionario", key="btn1"):
-    if r_e <= r_w:
+    if h <= 0:
       st.error(
-          "El radio de drene ($r_e$) debe ser mayor que el radio del pozo"
-          " ($r_w$)."
+          "Valor incorrecto: el espesor del yacimiento ($h$) debe ser mayor que"
+          " 0. Corríjalo antes de calcular."
+      )
+    elif k_o <= 0:
+      st.error(
+          "Valor incorrecto: la permeabilidad efectiva al aceite ($k_o$) debe"
+          " ser mayor que 0. Corríjalo antes de calcular."
+      )
+    elif p_e <= 0:
+      st.error(
+          "Valor incorrecto: la presión del yacimiento ($p_e$) debe ser mayor"
+          " que 0. Corríjalo antes de calcular."
+      )
+    elif mu_o <= 0:
+      st.error(
+          "Valor incorrecto: la viscosidad del aceite ($\\mu_o$) debe ser"
+          " mayor que 0. Corríjalo antes de calcular."
+      )
+    elif B_o <= 0:
+      st.error(
+          "Valor incorrecto: el factor de volumen del aceite ($B_o$) debe ser"
+          " mayor que 0. Corríjalo antes de calcular."
+      )
+    elif r_w <= 0:
+      st.error(
+          "Valor incorrecto: el radio del pozo ($r_w$) debe ser mayor que 0."
+          " Corríjalo antes de calcular."
+      )
+    elif r_e <= r_w:
+      st.error(
+          "Valor incorrecto: el radio de drene ($r_e$) debe ser mayor que el"
+          " radio del pozo ($r_w$). Corríjalo antes de calcular."
+      )
+    elif (np.log(r_e / r_w) + S) <= 0:
+      st.error(
+          "Valor incorrecto: la suma $\\ln(r_e / r_w) + S$ debe ser mayor que"
+          " 0 para mantener un índice de productividad positivo. Ajuste el"
+          " factor de daño ($S$) o los radios."
+      )
+    elif p_wf_min < 0 or p_wf_min >= p_e:
+      st.error(
+          "Valor incorrecto: la presión mínima $p_{wf}$ debe ser mayor o igual"
+          " que 0 y menor que la presión del yacimiento ($p_e$). Corríjala"
+          " antes de calcular."
       )
     else:
       denominador = 141.2 * B_o * mu_o * (np.log(r_e / r_w) + S)
@@ -191,10 +233,33 @@ with tab2:
     )
 
   if st.button("Calcular Curva IPR de Vogel", key="btn2"):
-    if p_wf_test >= p_R:
+    if p_R <= 0:
       st.error(
-          "La presión de prueba ($p_{wf}$) debe ser menor que la presión del"
-          " yacimiento (p_R) para aplicar Vogel directamente."
+          "Valor incorrecto: la presión media del yacimiento ($p_R$) debe ser"
+          " mayor que 0. Corríjala antes de calcular."
+      )
+    elif q_test <= 0:
+      st.error(
+          "Valor incorrecto: el gasto medido en la prueba ($q_o$) debe ser"
+          " mayor que 0. Corríjalo antes de calcular."
+      )
+    elif p_wf_test < 0 or p_wf_test >= p_R:
+      st.error(
+          "Valor incorrecto: la presión de fondo fluyendo de prueba ($p_{wf}$)"
+          " debe ser mayor o igual que 0 y menor que la presión del"
+          " yacimiento ($p_R$). Corríjala antes de calcular."
+      )
+    elif p_wf_min_vogel < 0 or p_wf_min_vogel >= p_R:
+      st.error(
+          "Valor incorrecto: la presión mínima para la curva ($p_{wf}$) debe"
+          " ser mayor o igual que 0 y menor que $p_R$. Corríjala antes de"
+          " calcular."
+      )
+    elif p_wf_min_vogel > p_wf_test:
+      st.error(
+          "Valor incorrecto: la presión mínima para la curva ($p_{wf}$)"
+          " no debe ser mayor que la presión de prueba ($p_{wf}$). Corríjala"
+          " antes de calcular."
       )
     else:
       rel_p = p_wf_test / p_R
@@ -275,64 +340,92 @@ with tab3:
     )
 
   if st.button("Calcular IPR - Standing", key="btn3"):
-    if p_wf_std >= p_R_std:
+    term = 1.0 - (p_wf_std / p_R_std) if p_R_std != 0 else 0.0
+    denom = (1.8 * ef * term) - (0.8 * (ef**2) * (term**2))
+    if p_R_std <= 0:
       st.error(
-          "La presión de prueba ($p_{wf}$) debe ser menor que la presión del"
-          " yacimiento."
+          "Valor incorrecto: la presión media del yacimiento ($p_R$) debe ser"
+          " mayor que 0. Corríjala antes de calcular."
+      )
+    elif q_std <= 0:
+      st.error(
+          "Valor incorrecto: el gasto medido a $p_{wf}$ ($q_o$) debe ser mayor"
+          " que 0. Corríjalo antes de calcular."
+      )
+    elif ef <= 0:
+      st.error(
+          "Valor incorrecto: la eficiencia de flujo ($EF$) debe ser mayor que"
+          " 0. Corríjala antes de calcular."
+      )
+    elif p_wf_std < 0 or p_wf_std >= p_R_std:
+      st.error(
+          "Valor incorrecto: la presión de prueba ($p_{wf}$) debe ser mayor o"
+          " igual que 0 y menor que la presión del yacimiento ($p_R$)."
+          " Corríjala antes de calcular."
+      )
+    elif p_wf_min_std < 0 or p_wf_min_std >= p_R_std:
+      st.error(
+          "Valor incorrecto: la presión mínima para la curva ($p_{wf}$) debe"
+          " ser mayor o igual que 0 y menor que $p_R$. Corríjala antes de"
+          " calcular."
+      )
+    elif p_wf_min_std > p_wf_std:
+      st.error(
+          "Valor incorrecto: la presión mínima para la curva ($p_{wf}$) no"
+          " debe ser mayor que la presión de prueba ($p_{wf}$). Corríjala antes"
+          " de calcular."
+      )
+    elif denom <= 0:
+      st.error(
+          "Valor incorrecto: los valores ingresados generan un denominador no"
+          " válido en la ecuación de Standing. Corrija la eficiencia de flujo"
+          " ($EF$) o las presiones."
       )
     else:
-      term = 1.0 - (p_wf_std / p_R_std)
-      denom = (1.8 * ef * term) - (0.8 * (ef**2) * (term**2))
-      if denom <= 0:
-        st.error(
-            "Los valores ingresados generan un denominador no válido en la"
-            " ecuación de Standing. Revise la EF y las presiones."
-        )
+      q_omax_ef1 = q_std / denom
+      if ef <= 1.0:
+        q_omax_ef = q_omax_ef1 * ((1.8 * ef) - (0.8 * (ef**2)))
       else:
-        q_omax_ef1 = q_std / denom
-        if ef <= 1.0:
-          q_omax_ef = q_omax_ef1 * ((1.8 * ef) - (0.8 * (ef**2)))
-        else:
-          q_omax_ef = q_omax_ef1 * (0.624 + (0.376 * ef))
+        q_omax_ef = q_omax_ef1 * (0.624 + (0.376 * ef))
 
-        st.success(
-            f"**Potencial sin daño (q_omax, EF=1):** {q_omax_ef1:.2f} bpd"
-            f" | **Potencial con EF={ef}:** {q_omax_ef:.2f} bpd"
-        )
+      st.success(
+          f"**Potencial sin daño (q_omax, EF=1):** {q_omax_ef1:.2f} bpd"
+          f" | **Potencial con EF={ef}:** {q_omax_ef:.2f} bpd"
+      )
 
-        p_wf_vals = np.linspace(p_wf_min_std, p_R_std, 50)
-        terms = 1.0 - (p_wf_vals / p_R_std)
-        q_o_vals = q_omax_ef1 * (
-            (1.8 * ef * terms) - (0.8 * (ef**2) * (terms**2))
-        )
-        q_o_vals = np.maximum(q_o_vals, 0)
+      p_wf_vals = np.linspace(p_wf_min_std, p_R_std, 50)
+      terms = 1.0 - (p_wf_vals / p_R_std)
+      q_o_vals = q_omax_ef1 * (
+          (1.8 * ef * terms) - (0.8 * (ef**2) * (terms**2))
+      )
+      q_o_vals = np.maximum(q_o_vals, 0)
 
-        x_title = f"Gasto de Aceite, q_o (bpd) [EF={ef}]"
-        y_title = "Presión de Fondo Fluyente, p_wf (psia)"
+      x_title = f"Gasto de Aceite, q_o (bpd) [EF={ef}]"
+      y_title = "Presión de Fondo Fluyente, p_wf (psia)"
 
-        df_std = pd.DataFrame({
-            "Gasto": q_o_vals,
-            "Presión": p_wf_vals,
+      df_std = pd.DataFrame({
+          "Gasto": q_o_vals,
+          "Presión": p_wf_vals,
+      })
+
+      st.subheader("Curva IPR - Método de Standing")
+      chart = (
+          alt.Chart(df_std)
+          .mark_line(color="#E76F51", strokeWidth=3)
+          .encode(
+              x=alt.X("Gasto:Q", title=x_title),
+              y=alt.Y("Presión:Q", title=y_title),
+          )
+          .properties(height=400)
+      )
+      st.altair_chart(chart, use_container_width=True)
+
+      with st.expander("Ver tabla de datos detallada"):
+        df_show = pd.DataFrame({
+            x_title: q_o_vals,
+            y_title: p_wf_vals,
         })
-
-        st.subheader("Curva IPR - Método de Standing")
-        chart = (
-            alt.Chart(df_std)
-            .mark_line(color="#E76F51", strokeWidth=3)
-            .encode(
-                x=alt.X("Gasto:Q", title=x_title),
-                y=alt.Y("Presión:Q", title=y_title),
-            )
-            .properties(height=400)
-        )
-        st.altair_chart(chart, use_container_width=True)
-
-        with st.expander("Ver tabla de datos detallada"):
-          df_show = pd.DataFrame({
-              x_title: q_o_vals,
-              y_title: p_wf_vals,
-          })
-          st.dataframe(df_show)
+        st.dataframe(df_show)
 
 with tab4:
   st.header("⚡ Método de Jones, Blount y Glaze (JBG - Turbulencia y Daño)")
@@ -356,80 +449,115 @@ with tab4:
   edited_df = st.data_editor(df_default, num_rows="dynamic", key="editor4")
 
   if st.button("Calcular JBG y Diagnóstico", key="btn4"):
-    if len(edited_df) < 2:
+    if p_R_jbg <= 0:
       st.error(
-          "Se requieren al menos 2 puntos de prueba para aplicar el método"
-          " JBG."
+          "Valor incorrecto: la presión media del yacimiento ($p_R$) debe ser"
+          " mayor que 0. Corríjala antes de calcular."
+      )
+    elif len(edited_df) < 2:
+      st.error(
+          "Valor incorrecto: se requieren al menos 2 filas de prueba en la"
+          " tabla para aplicar el método JBG. Agregue más datos."
+      )
+    elif (
+        edited_df["Gasto, q_o (bpd)"].isna().any()
+        or edited_df["Presión p_wf (psia)"].isna().any()
+    ):
+      st.error(
+          "Valor incorrecto: hay celdas vacías o no numéricas en la tabla de"
+          " datos. Complete todos los valores antes de calcular."
       )
     else:
       q_arr = edited_df["Gasto, q_o (bpd)"].values.astype(float)
       pwf_arr = edited_df["Presión p_wf (psia)"].values.astype(float)
 
       if np.any(q_arr <= 0):
-        st.error("Los gastos deben ser mayores a cero.")
+        st.error(
+            "Valor incorrecto: todos los gastos ($q_o$) de la tabla deben ser"
+            " mayores que 0. Corrija los gastos en la tabla."
+        )
+      elif np.any(pwf_arr < 0) or np.any(pwf_arr >= p_R_jbg):
+        st.error(
+            "Valor incorrecto: todas las presiones de fondo fluyendo ($p_{wf}$)"
+            " deben ser mayores o iguales que 0 y menores que la presión del"
+            " yacimiento ($p_R$). Corrija las presiones en la tabla."
+        )
+      elif len(np.unique(q_arr)) < 2:
+        st.error(
+            "Valor incorrecto: se necesitan al menos 2 gastos ($q_o$)"
+            " diferentes para realizar el ajuste lineal. Corrija los gastos."
+        )
       else:
         y_vals = (p_R_jbg - pwf_arr) / q_arr
         a, b = np.polyfit(q_arr, y_vals, 1)
 
-        if a <= 0:
-          q_max = p_R_jbg / b if b > 0 else 0
-        else:
-          discriminant = (b**2) + (4 * a * p_R_jbg)
-          q_max = (-b + np.sqrt(discriminant)) / (2 * a)
-
-        b_prime = b + (a * q_max)
-        ratio_bb = b_prime / b if b != 0 else 0
-
-        st.success(
-            f"**Coeficiente de Turbulencia (a):** {a:.6f} (psi/bpd²)\n\n"
-            f"**Indicador de Daño (b):** {b:.4f} (psi/bpd)\n\n"
-            f"**Gasto Máximo / Potencial (q_max):** {q_max:.2f} bpd\n\n"
-            f"**Parámetro b':** {b_prime:.4f} | **Relación b'/b:**"
-            f" {ratio_bb:.2f}"
-        )
-
-        st.subheader("📋 Diagnóstico de la Terminación (Criterios JBG)")
-        diag_msg = []
-        if b <= 0.05:
-          diag_msg.append(
-              "✅ **Daño:** El pozo **no presenta daño** a la formación ($b \\le"
-              " 0.05$)."
+        if b == 0:
+          st.error(
+              "Valor incorrecto: el indicador de daño ($b$) resultó igual a 0,"
+              " lo que impide calcular la relación $b'/b$. Revise los datos"
+              " ingresados."
           )
         else:
-          diag_msg.append(
-              "⚠️ **Daño:** El pozo **presenta daño** a la formación ($b >"
-              " 0.05$)."
+          if a <= 0:
+            q_max = p_R_jbg / b if b > 0 else 0
+          else:
+            discriminant = (b**2) + (4 * a * p_R_jbg)
+            q_max = (-b + np.sqrt(discriminant)) / (2 * a)
+
+          b_prime = b + (a * q_max)
+          ratio_bb = b_prime / b
+
+          st.success(
+              f"**Coeficiente de Turbulencia (a):** {a:.6f} (psi/bpd²)\n\n"
+              f"**Indicador de Daño (b):** {b:.4f} (psi/bpd)\n\n"
+              f"**Gasto Máximo / Potencial (q_max):** {q_max:.2f} bpd\n\n"
+              f"**Parámetro b':** {b_prime:.4f} | **Relación b'/b:**"
+              f" {ratio_bb:.2f}"
           )
 
-        if ratio_bb <= 2:
-          diag_msg.append(
-              "✅ **Turbulencia:** La turbulencia es baja o despreciable"
-              " ($b'/b \\le 2$)."
-          )
-        else:
-          diag_msg.append(
-              "⚠️ **Turbulencia:** Existe un efecto importante de flujo"
-              " turbulento/no darciano ($b'/b > 2$)."
-          )
+          st.subheader("📋 Diagnóstico de la Terminación (Criterios JBG)")
+          diag_msg = []
+          if b <= 0.05:
+            diag_msg.append(
+                "✅ **Daño:** El pozo **no presenta daño** a la formación ($b"
+                " \\le 0.05$)."
+            )
+          else:
+            diag_msg.append(
+                "⚠️ **Daño:** El pozo **presenta daño** a la formación ($b >"
+                " 0.05$)."
+            )
 
-        if b <= 0.05 and ratio_bb <= 2:
-          diag_msg.append(
-              "🌟 **Recomendación:** La terminación del pozo es **muy buena**."
-          )
-        elif b <= 0.05 and ratio_bb > 2:
-          diag_msg.append(
-              "💡 **Recomendación:** No se recomienda estimular. La baja"
-              " productividad se debe a área insuficiente del intervalo"
-              " disparado. Se sugiere **incrementar el área disparada**."
-          )
-        elif b > 0.05 and ratio_bb <= 2:
-          diag_msg.append(
-              "💡 **Recomendación:** Se recomienda realizar un trabajo de"
-              " **estimulación**."
-          )
+          if ratio_bb <= 2:
+            diag_msg.append(
+                "✅ **Turbulencia:** La turbulencia es baja o despreciable"
+                " ($b'/b \\le 2$)."
+            )
+          else:
+            diag_msg.append(
+                "⚠️ **Turbulencia:** Existe un efecto importante de flujo"
+                " turbulento/no darciano ($b'/b > 2$)."
+            )
 
-        for msg in diag_msg:
-          st.markdown(msg)
+          if b <= 0.05 and ratio_bb <= 2:
+            diag_msg.append(
+                "🌟 **Recomendación:** La terminación del pozo es **muy"
+                " buena**."
+            )
+          elif b <= 0.05 and ratio_bb > 2:
+            diag_msg.append(
+                "💡 **Recomendación:** No se recomienda estimular. La baja"
+                " productividad se debe a área insuficiente del intervalo"
+                " disparado. Se sugiere **incrementar el área disparada**."
+            )
+          elif b > 0.05 and ratio_bb <= 2:
+            diag_msg.append(
+                "💡 **Recomendación:** Se recomienda realizar un trabajo de"
+                " **estimulación**."
+            )
+
+          for msg in diag_msg:
+            st.markdown(msg)
 
 with tab5:
   st.header("🔄 Método de Vogel Generalizado (Yacimientos Bajosaturados)")
@@ -475,22 +603,45 @@ with tab5:
     )
 
   if st.button("Calcular IPR - Vogel Generalizado", key="btn5"):
-    if p_b_vg <= 0 or p_R_vg <= 0:
+    if p_R_vg <= 0:
       st.error(
-          "Las presiones del yacimiento y de burbuja deben ser mayores a cero."
+          "Valor incorrecto: la presión media del yacimiento ($p_R$) debe ser"
+          " mayor que 0. Corríjala antes de calcular."
+      )
+    elif p_b_vg <= 0:
+      st.error(
+          "Valor incorrecto: la presión de burbuja ($p_b$) debe ser mayor que"
+          " 0. Corríjala antes de calcular."
       )
     elif p_b_vg > p_R_vg:
       st.error(
-          "La presión de burbuja ($p_b$) no puede ser mayor que la presión"
-          " media del yacimiento ($p_R$) para Vogel Generalizado."
+          "Valor incorrecto: la presión de burbuja ($p_b$) no puede ser mayor"
+          " que la presión media del yacimiento ($p_R$) en Vogel Generalizado."
+          " Corrija $p_b$ o $p_R$."
       )
-    elif p_wf_test_vg >= p_R_vg:
+    elif p_wf_test_vg < 0 or p_wf_test_vg >= p_R_vg:
       st.error(
-          "La presión de prueba ($p_{wf}$) debe ser menor que la presión media"
-          " del yacimiento ($p_R$)."
+          "Valor incorrecto: la presión de prueba ($p_{wf}$) debe ser mayor o"
+          " igual que 0 y menor que la presión media del yacimiento ($p_R$)."
+          " Corríjala antes de calcular."
       )
     elif q_test_vg <= 0:
-      st.error("El gasto medido en la prueba ($q_o$) debe ser mayor a cero.")
+      st.error(
+          "Valor incorrecto: el gasto medido en la prueba ($q_o$) debe ser"
+          " mayor que 0. Corríjalo antes de calcular."
+      )
+    elif p_wf_eval_vg < 0 or p_wf_eval_vg >= p_R_vg:
+      st.error(
+          "Valor incorrecto: la presión específica a evaluar ($p_{wf}$) debe"
+          " ser mayor o igual que 0 y menor que $p_R$. Corríjala antes de"
+          " calcular."
+      )
+    elif p_wf_min_vg < 0 or p_wf_min_vg >= p_R_vg:
+      st.error(
+          "Valor incorrecto: la presión mínima para graficar ($p_{wf}$) debe"
+          " ser mayor o igual que 0 y menor que $p_R$. Corríjala antes de"
+          " calcular."
+      )
     else:
       if p_wf_test_vg >= p_b_vg:
         caso_str = (
